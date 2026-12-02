@@ -1,16 +1,19 @@
 # targets that aren't filenames
-.PHONY: all clean deploy build serve
+.PHONY: all clean build serve
+.DELETE_ON_ERROR:
 
 all: build
 
-BIBBLE = bibble
+BIBBLE ?= bibble
+JEKYLL ?= bundle exec jekyll
 
 _includes/pubs.html: bib/pubs.bib bib/publications.tmpl
 	mkdir -p _includes
-	$(BIBBLE) $+ > $@
+	$(BIBBLE) $+ > $@.tmp
+	mv $@.tmp $@
 
 build: _includes/pubs.html
-	jekyll build
+	$(JEKYLL) build
 
 # you can configure these at the shell, e.g.:
 # SERVE_PORT=5001 make serve
@@ -18,14 +21,7 @@ SERVE_HOST ?= 127.0.0.1
 SERVE_PORT ?= 5000
 
 serve: _includes/pubs.html
-	jekyll serve --port $(SERVE_PORT) --host $(SERVE_HOST)
+	$(JEKYLL) serve --port $(SERVE_PORT) --host $(SERVE_HOST)
 
 clean:
-	$(RM) -r _site _includes/pubs.html
-
-DEPLOY_HOST ?= chattopadhyaygroup.github.io
-DEPLOY_PATH ?= www/
-RSYNC := rsync --compress --recursive --checksum --itemize-changes --delete -e ssh
-
-deploy: clean build
-	$(RSYNC) _site/ $(DEPLOY_HOST):$(DEPLOY_PATH)
+	$(RM) -r _site _includes/pubs.html.tmp

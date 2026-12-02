@@ -7,7 +7,7 @@ url: https://asset-group.github.io
 analytics_enable: true
 analytics_id: UA-157947360-1
 
-exclude: [bibble, README.md, Makefile, screenshot.png]
+exclude: [bibble, README.md, Makefile, screenshot.png, mk_bibpage.sh, run-docker-build.sh, run-docker-serve.sh, Gemfile, Gemfile.lock]
 
 # colorize code snippets with the pygments module
 highlighter: pygments
