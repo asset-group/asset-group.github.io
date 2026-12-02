@@ -1,125 +1,129 @@
-Research Group Web Site Template
-================================
+# ASSET Research Group Website
 
-This is a [Jekyll][]-based Web site intended for research groups. Your group should be able to get up and running with minimal fuss.
+Source repository for the **ASSET (Automated Systems SEcuriTy) Research Group** website, hosted on GitHub Pages at [https://asset-group.github.io](https://asset-group.github.io).
 
-<p align="center">
-<img src="screenshot.png" width="387" height="225" alt="screenshot of the template">
-</p>
+Built with [Jekyll](https://jekyllrb.com/) (`github-pages`), Bootstrap 4, and Quasar/Vue cards for Disclosures and Testbeds.
 
-This project originated at the University of Washington.  You can see the machinery working live at [our site][sampa].
+## Site Sections
 
-This work is licensed under a [Creative Commons Attribution-NonCommercial 4.0 International License][license].
+Navigation is configured in `_config.yml`:
 
-[sampa]: http://sampa.cs.washington.edu/
-[license]: https://creativecommons.org/licenses/by-nc/4.0/
+| Nav Item | Source | Description |
+| --- | --- | --- |
+| **Home** | `index.html` | Group overview, latest 5 news items (`_posts/`), active projects (`_projects/`), and people (`#people`) |
+| **People** | `index.html` (`#people`), `people.html` | Group members grouped by role, driven by `_data/people.yml` |
+| **Research** | `research.html`, `_projects/` | Research area cards and individual project pages |
+| **Selected Publications** | `publications.html`, `_includes/pubs.html` | Publication list generated from `bib/pubs.bib` with PDF links under `papers/` |
+| **Code** | `code.md` | Open-source software artifacts organized by research area |
+| **Disclosures** | `cves.md`, `disclosures/` | Vulnerability disclosures (`disclosures/disclosures.html` embedded via iframe + per-disclosure pages) |
+| **Testbeds** | `testbeds.md`, `testbeds/` | Research testbeds (`testbeds/testbeds.html` embedded via iframe + per-testbed pages) |
+| **Service** | `service.md` | Editorial boards, review boards, and conference committee service |
 
+Older news items and blog posts are archived at `/blog.html` (`blog.html`).
 
-Features
---------
+## Repository Structure
 
-* Thanks to [Jekyll][], content is just text files. So even faculty should be able to figure it out.
-* Publications list generated from BibTeX.
-* Personnel list. Organize your professors, students, staff, and alumni.
-* Combined news stream and blog posts.
-* Easily extensible navigation bar.
-* Responsive (mobile-ready) design based on [Bootstrap][].
+```text
+.
+├── _config.yml          # Site metadata, navigation bar, roles, and collections
+├── _data/
+│   └── people.yml       # Group members (faculty, researchers, students, collaborators, alumni)
+├── _includes/           # Reusable Liquid partials (including generated pubs.html)
+├── _layouts/            # Page layouts (default, default_disclosure, post, project)
+├── _posts/              # News items and blog posts (YYYY-MM-DD-title.md)
+├── _projects/           # Research project pages and cards
+├── bib/
+│   ├── pubs.bib          # Master BibTeX bibliography
+│   └── publications.tmpl # Jinja template used by bibble to render _includes/pubs.html
+├── css/ & js/           # Stylesheets and client-side scripts
+├── disclosures/         # Disclosures card index (disclosures.html) and per-disclosure subdirectories
+├── img/                 # Site logos, assets, and member headshots (img/people/)
+├── papers/              # Hosted paper PDFs (including year subdirectories such as papers/2026/)
+├── testbeds/            # Testbeds card index (testbeds.html) and per-testbed subdirectories
+├── index.html           # Front page
+├── blog.html            # Full news/blog archive
+├── code.md              # Open-source artifacts page
+├── cves.md              # Disclosures wrapper page
+├── people.html          # Standalone people page
+├── publications.html    # Publications page (includes _includes/pubs.html)
+├── research.html        # Research projects index
+├── service.md           # Academic service page
+├── testbeds.md          # Testbeds wrapper page
+├── Gemfile              # GitHub Pages / Jekyll dependencies
+├── Makefile             # Build, serve, and bibliography generation targets
+└── mk_bibpage.sh        # Regenerates _includes/pubs.html from bib/pubs.bib
+```
 
-[Bootstrap]: http://getbootstrap.com/
+## Updating Content
 
+### Publications
+1. Place the paper PDF in `papers/` (e.g., `papers/2026/Paper.pdf`).
+2. Add the BibTeX entry to `bib/pubs.bib` (with `url = {./papers/...}` if hosting the PDF).
+3. Regenerate `_includes/pubs.html` using [bibble](https://github.com/sampsyo/bibble):
+   ```bash
+   ./mk_bibpage.sh
+   # or
+   make _includes/pubs.html
+   ```
+4. Commit `bib/pubs.bib`, `_includes/pubs.html`, and the PDF. *(GitHub Pages does not run `bibble`, so `_includes/pubs.html` must be committed.)*
 
-Setup
------
+### News & Blog Posts
+Create `_posts/YYYY-MM-DD-short-title.md` with YAML front matter:
 
-1. Install the dependencies. You will need [Python][], [bibble][] (`pip install bibble`), and [Jekyll][] (`gem install jekyll`).
-2. [Fork][] this repository on GitHub.
-3. Clone the fork to your own machine: `git clone git@github.com:yourgroup/research-group-web.git`.
-4. Add an "upstream" remote for the original repository so you can stay abreast of bugfixes: `git remote add upstream git://github.com/uwsampa/research-group-web.git`.
-5. Customize. Start with the `_config.yml` file, where you enter the name of the site and its URL.
-6. Type `make` to build the site and then run `make serve` to view your site.
-7. Keep adding content. See below for instructions for each of the various sections.
-8. Periodically pull from the upstream repository: `git pull upstream master`.
+```yaml
+---
+title: "Post Title"
+layout: post
+shortnews: true      # Omit for a full blog post with its own page
+icon: newspaper-o    # Optional Font Awesome 4 icon name
+date: YYYY-MM-DD
+---
+```
 
-[Python]: https://www.python.org/
-[Fork]: https://github.com/uwsampa/research-group-web/fork
+The front page displays the latest `front_page_news` (currently `5`) entries; all entries appear on `blog.html`.
 
+### People
+Add or edit an entry in `_data/people.yml` and place the portrait image in `img/people/`:
 
-Publication List
-----------------
+```yaml
+member_key:
+  display_name: "Full Name"
+  role: grad                 # Defined in _config.yml (faculty, visitor, postdoc, grad, alum, collab, ra, urop)
+  bio: "PhD Student"
+  image: /img/people/photo.jpg
+  webpage: "https://example.com"  # Optional
+  year: "2025 - "                 # Optional
+```
 
-The list of publications is in `bib/pubs.bib`. Typing `make` will generate `pubs.html`, which contains a pretty, sorted HTML-formatted list of papers. The public page, `publications.html`, also has a link to download the original BibTeX.
+Front-page column grouping and image visibility are controlled by `role-tables` in `index.html`.
 
+### Research Projects
+Add or edit a Markdown file in `_projects/` with front matter:
+- `title`, `description`, `people` (keys from `_data/people.yml`), `layout: project`, `last-updated` (`YYYY-MM-DD`)
+- Optional: `image`, `notitle: true`, `status: inactive` (hides from front page), `link` (external URL), `no-link: true`
 
-News Items and Blog Posts
--------------------------
+### Disclosures & Testbeds
+- **Disclosures**: Add the disclosure page and assets under `disclosures/<name>/`, then add a card in `disclosures/disclosures.html`.
+- **Testbeds**: Add the testbed page and assets under `testbeds/<name>/`, then add a card in `testbeds/testbeds.html`.
 
-For both long-form blog posts and short news updates, we use Jekyll's blogging system. To post a new item of either type, you create a file in the `_posts` directory using the naming convention `YYYY-MM-DD-title-for-url.md`. The date part of the filename always matters; the title part is currently only used for full blog posts (but is still required for news updates).
+### Code & Service
+Edit `code.md` and `service.md` directly.
 
-The file must begin with [YAML front matter][yfm]. For news updates, use this:
+## Local Preview & Deployment
 
-    ---
-    layout: post
-    shortnews: true
-    ---
+### Using Jekyll / Make
+Requires Ruby with Bundler/Jekyll (`bundle install`) and Python [bibble](https://github.com/sampsyo/bibble) (`pip install bibble`) for bibliography updates:
 
-For full blog posts, use this format:
+```bash
+make build   # Regenerates _includes/pubs.html and builds _site/
+make serve   # Serves locally at http://127.0.0.1:5000 (override with SERVE_PORT=...)
+```
 
-    ---
-    layout: post
-    title:  "Some Great Title Here"
-    ---
+*(Note: `run-docker-build.sh` and `run-docker-serve.sh` remain in the repository as legacy Docker helpers.)*
 
-And concoct a page title for your post. The body of the post goes after the `---` in either case.
+### Publishing
+Pushing to the `master` branch automatically triggers GitHub Pages to build and deploy the site to [https://asset-group.github.io](https://asset-group.github.io).
 
-You can also customize the icon that is displayed on the news feed. By default it's `newspaper-o`. We use icons from the [FontAwesome][fa] icon set.
+## License & Attribution
 
-[yfm]: http://jekyllrb.com/docs/frontmatter/
-[fa]: http://fontawesome.io/icons/
-
-Projects
---------
-
-To create a project, just create a markdown file in the `_projects` folder. Here are the things you can put in the YAML frontmatter:
-
-- `title:` The project title.
-- `notitle:` Set this to `true` if you don't want a title displayed on the project card. Optional.
-- `description:` The text shown in the project card. It supports markdown.
-- `people:` The people working on the project. This is a list of keys from the `_data/people.yml` file.
-- `layout: project` This sets the layout of the actual project page. It should be set to `project`.
-- `image:` The URL of an image for the project. This is shown on both the project page and the project card. Optional.
-- `last-updated:` Date in the format of `YYYY-MM-DD`. The project cards are sorted by this, most recent first.
-- `status: inactive` Set this to `inactive` if don't want the project to appear on the front page. Just ignore it otherwise.
-- `link:` Set this to an external URL if this project has a page somewhere else on the web. If you don't have a `link:`, then the content of this markdown file (below the YAML frontmatter) will be this project's page.
-- `no-link: true` Set this if you just don't want a project page for your project.
-
-Personnel
----------
-
-People are listed in a [YAML][] file in `_data/people.yml`. You can list the name, link, bio, and role of each person. Roles (e.g., "Faculty", "Staff", and "Students") are defined in `_config.yml`.
-
-[YAML]: https://en.wikipedia.org/wiki/YAML
-
-
-Building
---------
-
-The requirements for building the site are:
-
-* [Jekyll][]: run `gem install jekyll`
-* [bibble][]: available on `pip`
-* ssh and rsync, only if you want to deploy directly.
-
-`make` compiles the bibliography and the website content to the `_site`
-directory. To preview the site, run `jekyll serve`` and head to
-http://0.0.0.0:5000.
-
-
-Deploying to Your Sever
------------------------
-
-To set up deployments, edit the Makefile and look for the lines where `HOST` and `DIR` are defined. Change these to the host where your HTML files should be copied to.
-
-To upload a new version of the site via rsync over ssh, type `make deploy`. A web hook does this automatically when you push to GitHub. Be aware that the Makefile is configured to have rsync delete stray files from the destination directory.
-
-[Jekyll]: http://jekyllrb.com/
-[bibble]: https://github.com/sampsyo/bibble/
+Originally adapted from the University of Washington [research-group-web](https://github.com/uwsampa/research-group-web) template. Licensed under [Creative Commons Attribution-NonCommercial 4.0 International](LICENSE).
