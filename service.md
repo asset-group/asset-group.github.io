@@ -17,6 +17,8 @@ I feel that the person is more expert than myself for the topic targeted in the 
 
 #### Editorial Board
 
+<b>2026 - present:</b> Associate Editor of IEEE Security and Privacy Magazine. 
+<br>
 <b>2025 - present:</b> Associate Editor of IEEE Transactions on Software Engineering (TSE). 
 <br>
 <b>2024 - present:</b> Associate Editor of ACM Computing Surveys (CSUR). 
@@ -29,7 +31,7 @@ I feel that the person is more expert than myself for the topic targeted in the 
 
 #### 2027
 <p style="text-align:justify">
-<b><i>Technical Program Committee (TPC)</i></b>: USENIX Security 2027, ICSE 2027, AsiaCCS 2027.
+<b><i>Technical Program Committee (TPC)</i></b>: USENIX Security 2027, ICSE 2027, AsiaCCS 2027, EMSOFT 2027, ASE 2027, ACNS 2027.
 </p>
 
 #### 2026
